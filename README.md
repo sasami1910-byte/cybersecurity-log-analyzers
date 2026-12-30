@@ -26,3 +26,4 @@ Upload these files to a GitHub repo, then Settings > Pages > Deploy from a branc
 Rule-based only, so attacks can be missed or wrongly flagged. Brute force counting has no time window. IPv4 only.
 
 Use only on logs from systems you own or are authorized to test.
+
