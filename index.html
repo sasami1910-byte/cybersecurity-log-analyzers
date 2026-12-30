@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log Analyzer</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f3;--fg:#13262d;--line:#9db1b8;--Critical:#b00045;--High:#c24e00;--Medium:#806600}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d23;--fg:#dce8ea;--line:#3d5862;--Critical:#ff6b9d;--High:#ff9a52;--Medium:#e3c044}}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:760px;margin:auto;padding:20px}
+textarea{box-sizing:border-box;width:100%;height:180px;font:13px ui-monospace,monospace;background:transparent;color:inherit;border:1px solid var(--line);padding:8px}
+button,input{font:inherit;margin:6px 8px 6px 0}button{padding:6px 14px}
+li{margin:12px 0;border-left:5px solid;padding-left:10px;list-style:none}ul{padding:0}
+code{display:block;font-size:12px;overflow-wrap:anywhere;color:var(--fg)}
+</style></head><body>
+<h1>Log Analyzer</h1>
+<p>Find brute force and web attacks in SSH or web server logs. Your file stays in your browser.</p>
+<input type="file" id="file" accept=".log,.txt">
+<textarea id="log" aria-label="Log text" placeholder="Choose a file or paste log lines here"></textarea>
+<button id="run">Analyze log</button><button id="demo">Load sample</button>
+<p id="summary" aria-live="polite"></p><ul id="out"></ul>
+<script src="analyzer.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('file').onchange = async e => { if (e.target.files[0]) $('log').value = await e.target.files[0].text(); };
+$('demo').onclick = async () => {
+  try { const r = await fetch('sample.log'); if (!r.ok) throw 0; $('log').value = await r.text(); }
+  catch { $('summary').textContent = 'Could not load the sample. Choose sample.log with the file button.'; }
+};
+$('run').onclick = () => {
+  const r = analyze($('log').value);
+  $('summary').textContent = `${r.total} lines, ${r.failed} failed logins, ${r.alerts.length} alerts`;
+  $('out').replaceChildren(...r.alerts.map(a => {
+    const li = document.createElement('li'), code = document.createElement('code');
+    li.style.color = `var(--${a.severity})`;
+    li.textContent = `${a.severity}: ${a.type} from ${a.ip} (line ${a.line})`;
+    code.textContent = a.text; li.append(code); return li;
+  }));
+};
+</script></body></html>
